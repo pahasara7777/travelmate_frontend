@@ -37,11 +37,57 @@ class WeatherDay {
   }
 }
 
+class BudgetData {
+  final int totalLkr;
+  final int totalUsd;
+  final int accommodation;
+  final int food;
+  final int transport;
+  final int tickets;
+  final String accommodationLabel;
+  final String foodLabel;
+  final String transportLabel;
+  final int people;
+
+  BudgetData({
+    required this.totalLkr,
+    required this.totalUsd,
+    required this.accommodation,
+    required this.food,
+    required this.transport,
+    required this.tickets,
+    required this.accommodationLabel,
+    required this.foodLabel,
+    required this.transportLabel,
+    required this.people,
+  });
+
+  factory BudgetData.fromJson(Map<String, dynamic> json) {
+    return BudgetData(
+      totalLkr: json['total_lkr'],
+      totalUsd: json['total_usd'],
+      accommodation: json['accommodation'],
+      food: json['food'],
+      transport: json['transport'],
+      tickets: json['tickets'],
+      accommodationLabel: json['accommodation_label'],
+      foodLabel: json['food_label'],
+      transportLabel: json['transport_label'],
+      people: json['people'],
+    );
+  }
+}
+
 class ItineraryResult {
   final String itinerary;
   final List<WeatherDay> weatherData;
+  final BudgetData? budgetData;
 
-  ItineraryResult({required this.itinerary, required this.weatherData});
+  ItineraryResult({
+    required this.itinerary,
+    required this.weatherData,
+    this.budgetData,
+  });
 }
 
 class ApiService {
@@ -59,6 +105,8 @@ class ApiService {
     required List<String> interests,
     required String travelWith,
     required String startingLocation,
+    List<String>? customPlaces,
+    String planningMode = 'ai',
   }) async {
     try {
       final response = await http
@@ -71,12 +119,15 @@ class ApiService {
               'interests': interests,
               'travel_with': travelWith,
               'starting_location': startingLocation,
+              'custom_places': customPlaces,
+              'planning_mode': planningMode,
             }),
           )
           .timeout(
             const Duration(seconds: 60),
             onTimeout: () {
-              throw Exception('Request timed out. Please try again.');
+              throw Exception(
+                  'Request timed out. Please try again.');
             },
           );
 
@@ -85,19 +136,27 @@ class ApiService {
         final weatherList = (data['weather_data'] as List)
             .map((w) => WeatherDay.fromJson(w))
             .toList();
+        BudgetData? budgetData;
+        if (data['budget_data'] != null) {
+          budgetData = BudgetData.fromJson(data['budget_data']);
+        }
         return ItineraryResult(
           itinerary: data['itinerary'],
           weatherData: weatherList,
+          budgetData: budgetData,
         );
       } else {
         return ItineraryResult(
           itinerary:
-              'Error: Server returned ${response.statusCode}. Please try again.',
+              'Error: Could not generate itinerary. Please try again.',
           weatherData: [],
         );
       }
     } catch (e) {
-      return ItineraryResult(itinerary: 'Error: $e', weatherData: []);
+      return ItineraryResult(
+        itinerary: 'Error: $e',
+        weatherData: [],
+      );
     }
   }
 }

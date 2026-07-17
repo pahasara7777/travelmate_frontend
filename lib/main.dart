@@ -1,32 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'quiz_screen.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+import 'theme_provider.dart';
+import 'mode_selector_screen.dart';
 
-Future<void> main() async {
-  await dotenv.load(fileName: ".env");
-  runApp(const TravelMateLK());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: const TravelMateLK(),
+    ),
+  );
 }
-// void main() {
-//   runApp(const TravelMateLK());
-// }
 
 class TravelMateLK extends StatelessWidget {
   const TravelMateLK({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.watch<ThemeProvider>();
     return MaterialApp(
       title: 'TravelMate LK',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1A3C34),
-          brightness: Brightness.light,
+          seedColor: ThemeProvider.primaryLight,
+          brightness: theme.isDark ? Brightness.dark : Brightness.light,
         ),
         useMaterial3: true,
-        fontFamily: 'Inter',
-        scaffoldBackgroundColor: const Color(0xFFF7F8FA),
+        scaffoldBackgroundColor: theme.bg,
       ),
       home: const SplashScreen(),
     );
@@ -59,14 +64,15 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-    _fade = Tween<double>(
-      begin: 0,
-      end: 1,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeIn));
+    _fade = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeIn),
+    );
     _slide = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
+    ).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
+    );
     _ctrl.forward();
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
@@ -92,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A3C34),
+      backgroundColor: ThemeProvider.primaryLight,
       body: Center(
         child: FadeTransition(
           opacity: _fade,
@@ -105,9 +111,11 @@ class _SplashScreenState extends State<SplashScreen>
                   width: 88,
                   height: 88,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
+                    color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white.withOpacity(0.2)),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.2),
+                    ),
                   ),
                   child: const Icon(
                     Icons.explore_rounded,
@@ -131,7 +139,6 @@ class _SplashScreenState extends State<SplashScreen>
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.6),
                     fontSize: 15,
-                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(height: 64),
@@ -155,18 +162,17 @@ class _SplashScreenState extends State<SplashScreen>
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  static const _primary = Color(0xFF1A3C34);
-  static const _bg = Color(0xFFF7F8FA);
-
   @override
   Widget build(BuildContext context) {
+    final theme = context.watch<ThemeProvider>();
+
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: theme.bg,
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Container(
-              color: _primary,
+              color: theme.header,
               padding: EdgeInsets.only(
                 top: MediaQuery.of(context).padding.top + 16,
                 left: 20,
@@ -188,9 +194,9 @@ class HomeScreen extends StatelessWidget {
                               color: Colors.white.withOpacity(0.15),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.explore_rounded,
-                              color: Colors.white,
+                              color: theme.isDark ? theme.primary : Colors.white,
                               size: 18,
                             ),
                           ),
@@ -205,20 +211,25 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.2),
+                      GestureDetector(
+                        onTap: () => theme.toggleTheme(),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.2),
+                            ),
                           ),
-                        ),
-                        child: const Icon(
-                          Icons.person_outline_rounded,
-                          color: Colors.white,
-                          size: 18,
+                          child: Icon(
+                            theme.isDark
+                                ? Icons.wb_sunny_rounded
+                                : Icons.nightlight_round,
+                            color: theme.isDark ? theme.primary : Colors.white,
+                            size: 18,
+                          ),
                         ),
                       ),
                     ],
@@ -233,7 +244,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Where will you\nexplore in Sri Lanka?',
+                    'Where will you\nexplore Sri Lanka?',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 24,
@@ -250,7 +261,9 @@ class HomeScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withOpacity(0.15)),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.15),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -284,60 +297,67 @@ class HomeScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const QuizScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const ModeSelectorScreen(),
+                        ),
                       );
                     },
                   ),
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     'Why TravelMate LK?',
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A2E),
+                      color: theme.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Row(
-                    children: const [
+                    children: [
                       Expanded(
                         child: _FeatureTile(
                           icon: Icons.auto_awesome_rounded,
-                          iconBg: Color(0xFFFFF3E8),
-                          iconColor: Color(0xFFE87C2B),
+                          iconColor: theme.primary,
+                          iconBg: theme.iconBg,
                           title: 'AI Plans',
-                          subtitle: 'Personalised just for you',
+                          subtitle: 'Personalised for you',
+                          theme: theme,
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _FeatureTile(
                           icon: Icons.wb_sunny_rounded,
-                          iconBg: Color(0xFFE8F4FF),
-                          iconColor: Color(0xFF3B82F6),
+                          iconColor: const Color(0xFFF59E0B),
+                          iconBg: theme.isDark
+                              ? const Color(0xFF2A1F00)
+                              : const Color(0xFFFFFBEB),
                           title: 'Weather',
                           subtitle: 'Aware routing',
+                          theme: theme,
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _FeatureTile(
                           icon: Icons.explore_rounded,
-                          iconBg: Color(0xFFF0F7F4),
-                          iconColor: Color(0xFF1A3C34),
+                          iconColor: theme.primary,
+                          iconBg: theme.iconBg,
                           title: 'Hidden',
                           subtitle: 'Gems included',
+                          theme: theme,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const Text(
+                  Text(
                     'Popular destinations',
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A2E),
+                      color: theme.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -345,11 +365,11 @@ class HomeScreen extends StatelessWidget {
                     height: 110,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
-                      children: const [
-                        _DestCard(name: 'Sigiriya', tag: 'Cultural'),
-                        _DestCard(name: 'Ella', tag: 'Nature'),
-                        _DestCard(name: 'Galle', tag: 'Heritage'),
-                        _DestCard(name: 'Yala', tag: 'Wildlife'),
+                      children: [
+                        _DestCard(name: 'Sigiriya', tag: 'Cultural', theme: theme),
+                        _DestCard(name: 'Ella', tag: 'Nature', theme: theme),
+                        _DestCard(name: 'Galle', tag: 'Heritage', theme: theme),
+                        _DestCard(name: 'Yala', tag: 'Wildlife', theme: theme),
                       ],
                     ),
                   ),
@@ -373,7 +393,7 @@ class _PlanCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A3C34),
+        color: ThemeProvider.primaryLight,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -425,7 +445,7 @@ class _PlanCard extends StatelessWidget {
               child: const Text(
                 'Start planning  →',
                 style: TextStyle(
-                  color: Color(0xFF1A3C34),
+                  color: ThemeProvider.primaryLight,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -440,17 +460,19 @@ class _PlanCard extends StatelessWidget {
 
 class _FeatureTile extends StatelessWidget {
   final IconData icon;
-  final Color iconBg;
   final Color iconColor;
+  final Color iconBg;
   final String title;
   final String subtitle;
+  final ThemeProvider theme;
 
   const _FeatureTile({
     required this.icon,
-    required this.iconBg,
     required this.iconColor,
+    required this.iconBg,
     required this.title,
     required this.subtitle,
+    required this.theme,
   });
 
   @override
@@ -458,9 +480,9 @@ class _FeatureTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFEEEFF5)),
+        border: Border.all(color: theme.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -477,18 +499,18 @@ class _FeatureTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1A1A2E),
+              color: theme.textPrimary,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
-              color: Color(0xFF888899),
+              color: theme.textSecondary,
               height: 1.3,
             ),
           ),
@@ -501,7 +523,13 @@ class _FeatureTile extends StatelessWidget {
 class _DestCard extends StatelessWidget {
   final String name;
   final String tag;
-  const _DestCard({required this.name, required this.tag});
+  final ThemeProvider theme;
+
+  const _DestCard({
+    required this.name,
+    required this.tag,
+    required this.theme,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -510,8 +538,9 @@ class _DestCard extends StatelessWidget {
       margin: const EdgeInsets.only(right: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A3C34),
+        color: theme.isDark ? const Color(0xFF1E1E1E) : ThemeProvider.primaryLight,
         borderRadius: BorderRadius.circular(14),
+        border: theme.isDark ? Border.all(color: theme.border) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,13 +549,13 @@ class _DestCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
+              color: Colors.white.withOpacity(theme.isDark ? 0.1 : 0.15),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               tag,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: theme.isDark ? theme.primary : Colors.white,
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
               ),
@@ -535,8 +564,8 @@ class _DestCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             name,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: theme.isDark ? theme.textPrimary : Colors.white,
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),

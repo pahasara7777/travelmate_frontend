@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "413998823194",
+    "project_id": "travelmate-lk",
+    "storage_bucket": "travelmate-lk.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:413998823194:android:cac92761c18900ed409ea3",
+        "android_client_info": {
+          "package_name": "com.example.travelmate_lk"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "413998823194-b4fgld1kfmoajc2jr9rsi7a9op0o8186.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIg2cuegyw8vH8Q7KpC__CwXYhrZfsgVA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "413998823194-b4fgld1kfmoajc2jr9rsi7a9op0o8186.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
